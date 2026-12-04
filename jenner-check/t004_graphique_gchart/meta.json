@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_graphique_gchart",
+  "source_file": "Programme_SAS/ProgrammeComplet.sas",
+  "source_blob_sha": "47c948263cb37832e9092d5817bca0a1f165e0c2",
+  "source_commit": "b31079c65a4c3b2468d623707a028fa92ed3494c",
+  "notes": "mock bdd2 (12 rows); Compte/Grouper/Transposer/Graphique macros (lines 50-196)"
+}

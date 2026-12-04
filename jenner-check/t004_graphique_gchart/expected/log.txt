@@ -1,0 +1,285 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* donnees fictives : meme forme que la table bdd2 lue par le programme (colonnes utilisees seulement) */
+5          data bdd2;
+6            length code_etablissement $8 libelle_region_2016 $24;
+7            input annee code_etablissement libelle_region_2016
+8              effectif_presents_serie_es
+9              effectif_presents_serie_hoteller
+10             effectif_presents_serie_l
+11             effectif_presents_serie_musiq_da
+12             effectif_presents_serie_s
+13             effectif_presents_serie_st2s
+14             effectif_presents_serie_std2a
+15             effectif_presents_serie_stg
+16             effectif_presents_serie_sti
+17             effectif_presents_serie_sti2d
+18             effectif_presents_serie_stl
+19             effectif_presents_serie_stmg
+20             taux_brut_de_reussite_serie_es
+21             taux_brut_de_reussite_serie_hote
+22             taux_brut_de_reussite_serie_l
+23             taux_brut_de_reussite_serie_musi
+24             taux_brut_de_reussite_serie_s
+25             taux_brut_de_reussite_serie_st2s
+26             taux_brut_de_reussite_serie_std2
+27             taux_brut_de_reussite_serie_stg
+28             taux_brut_de_reussite_serie_sti
+29             taux_brut_de_reussite_serie_sti2
+30             taux_brut_de_reussite_serie_stl
+31             taux_brut_de_reussite_serie_stmg
+32             taux_mention_attendu_serie_es
+33             taux_mention_attendu_serie_hotel
+34             taux_mention_attendu_serie_l
+35             taux_mention_attendu_serie_musiq
+36             taux_mention_attendu_serie_s
+37             taux_mention_attendu_serie_st2s
+38             taux_mention_attendu_serie_std2a
+39             taux_mention_attendu_serie_sti2d
+40             taux_mention_attendu_serie_stl
+41             taux_mention_attendu_serie_stmg
+42             taux_mention_brut_serie_es
+43             taux_mention_brut_serie_hoteller
+44             taux_mention_brut_serie_l
+45             taux_mention_brut_serie_musiq_da
+46             taux_mention_brut_serie_s
+47             taux_mention_brut_serie_st2s
+48             taux_mention_brut_serie_std2a
+49             taux_mention_brut_serie_sti2d
+50             taux_mention_brut_serie_stl
+51             taux_mention_brut_serie_stmg
+52             tx_reussite_attendu_es
+53             tx_reussite_attendu_france_es
+54             tx_reussite_attendu_france_hotel
+55             tx_reussite_attendu_france_l
+56             tx_reussite_attendu_france_musiq
+57             tx_reussite_attendu_france_s
+58             tx_reussite_attendu_france_st2s
+59             tx_reussite_attendu_france_std2a
+60             tx_reussite_attendu_france_stg
+61             tx_reussite_attendu_france_sti
+62             tx_reussite_attendu_france_sti2d
+63             tx_reussite_attendu_france_stl
+64             tx_reussite_attendu_france_stmg
+65             tx_reussite_attendu_hotellerie
+66             tx_reussite_attendu_l
+67             tx_reussite_attendu_musiq_danse
+68             tx_reussite_attendu_s
+69             tx_reussite_attendu_st2s
+70             tx_reussite_attendu_std2
+71             tx_reussite_attendu_std2a
+72             tx_reussite_attendu_stg
+73             tx_reussite_attendu_sti
+74             tx_reussite_attendu_sti2
+75             tx_reussite_attendu_sti2d
+76             tx_reussite_attendu_stl
+77             tx_reussite_attendu_stmg;
+78         datalines;
+91         ;
+92         run;
+NOTE: DATA WORK.BDD2
+
+NOTE: Processing inline DATALINES (12 lines)
+
+NOTE: The data set WORK.BDD2 has 12 observations and 73 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+93
+94         /************************************************************************/
+95         /*********** Évolution des réussites et des mentions des lycée **********/
+96         /************************************************************************/
+97
+98         data bdd2Compte;
+99         set bdd2;
+100        /* initialisation des variables */
+101        CompteReussiteG = 0 ;
+102        CompteReussiteT = 0 ;
+103        CompteReussiteAttenduG = 0 ;
+104        CompteReussiteAttenduT = 0 ;
+105        CompteReussiteAttenduFG = 0 ;
+106        CompteReussiteAttenduFT = 0;
+107        CompteMentionG = 0;
+108        CompteMentionT = 0;
+109        CompteMentionAttenduG = 0;
+110        CompteMentionAttenduT = 0;
+111
+112        /* boucles qui comptent le nombre de colonne différente de 0 */
+113        do i = taux_brut_de_reussite_serie_s, taux_brut_de_reussite_serie_es, taux_brut_de_reussite_serie_l ;
+114        	if i > 0 then CompteReussiteG = CompteReussiteG + 1 ;
+115        end;
+116
+117        do i = taux_brut_de_reussite_serie_stg, taux_brut_de_reussite_serie_sti2, taux_brut_de_reussite_serie_std2,taux_brut_de_reussite_serie_stmg,taux_brut_de_reussite_serie_sti,taux_brut_de_reussite_serie_stl,taux_brut_de_reussite_serie_st2s,taux_brut_de_reussite_serie_musi, taux_brut_de_reussite_serie_hote ;
+118        	if i > 0 then CompteReussiteT = CompteReussiteT + 1  ;
+119        end;
+120
+121        do i = tx_reussite_attendu_l, tx_reussite_attendu_es, tx_reussite_attendu_s ;
+122        	if i > 0 then CompteReussiteAttenduG = CompteReussiteAttenduG + 1  ;
+123        end;
+124
+125        do i = tx_reussite_attendu_stg, tx_reussite_attendu_sti2,tx_reussite_attendu_std2,tx_reussite_attendu_stmg,tx_reussite_attendu_sti,tx_reussite_attendu_stl,tx_reussite_attendu_st2s, tx_reussite_attendu_musiq_danse, tx_reussite_attendu_hotellerie;
+126        	if i > 0 then CompteReussiteAttenduT = CompteReussiteAttenduT + 1  ;
+127        end;
+128
+129        do i = tx_reussite_attendu_france_l, tx_reussite_attendu_france_es,tx_reussite_attendu_france_s ;
+130        	if i > 0 then CompteReussiteAttenduFG = CompteReussiteAttenduFG + 1  ;
+131        end;
+132
+133        do i = tx_reussite_attendu_france_stg , tx_reussite_attendu_france_sti2d, tx_reussite_attendu_france_std2a, tx_reussite_attendu_france_stmg,tx_reussite_attendu_france_sti,tx_reussite_attendu_france_stl,tx_reussite_attendu_france_st2s,tx_reussite_attendu_france_musiq,tx_reussite_attendu_france_hotel;
+134        	if i > 0 then CompteReussiteAttenduFT = CompteReussiteAttenduFT + 1  ;
+135        end;
+136
+137        do i = taux_mention_brut_serie_l, taux_mention_brut_serie_es,taux_mention_brut_serie_s ;
+138        	if i > 0 then CompteMentionG = CompteMentionG + 1  ;
+139        end;
+140
+141        do i = taux_mention_brut_serie_sti2d, taux_mention_brut_serie_std2a, taux_mention_brut_serie_stmg,taux_mention_brut_serie_stl,taux_mention_brut_serie_st2s,taux_mention_brut_serie_musiq_da,taux_mention_brut_serie_hoteller;
+142        	if i > 0 then CompteMentionT = CompteMentionT + 1  ;
+143        end;
+144
+145        do i = taux_mention_attendu_serie_l,taux_mention_attendu_serie_es,taux_mention_attendu_serie_s ;
+146        	if i > 0 then CompteMentionAttenduG = CompteMentionAttenduG + 1  ;
+147        end;
+148
+149        do i = taux_mention_attendu_serie_sti2d, taux_mention_attendu_serie_std2a, taux_mention_attendu_serie_stmg,taux_mention_attendu_serie_stl,taux_mention_attendu_serie_st2s,taux_mention_attendu_serie_musiq,taux_mention_attendu_serie_hotel;
+150        	if i > 0 then CompteMentionAttenduT = CompteMentionAttenduT + 1  ;
+151        end;
+152
+153        /* on ne peut pas diviser par 0 donc on mets 1 si c'est égal à 0 */
+154        if CompteReussiteT = 0 then CompteReussiteT = 1 ;
+155        if CompteReussiteG = 0 then CompteReussiteG = 1 ;
+156        if CompteReussiteAttenduT = 0 then CompteReussiteAttenduT = 1;
+157        if CompteReussiteAttenduG = 0 then CompteReussiteAttenduG = 1 ;
+158        if CompteReussiteAttenduFG = 0 then CompteReussiteAttenduFG = 1;
+159        if CompteReussiteAttenduFT = 0 then CompteReussiteAttenduFT = 1;
+160        if CompteMentionG = 0 then CompteMentionG = 1;
+161        if CompteMentionT = 0 then CompteMentionT = 1;
+162        if CompteMentionAttenduG =0 then CompteMentionAttenduG =1;
+163        if CompteMentionAttenduT = 0 then CompteMentionAttenduT = 1;
+164        /* keep CompteReussiteT taux_brut_de_reussite_serie_st taux_brut_de_reussite_serie_sti2 taux_brut_de_reussite_serie_std2 taux_brut_de_reussite_serie_stmg taux_brut_de_reussite_serie_sti taux_brut_de_reussite_serie_stl taux_brut_de_reussite_serie_st2s taux_brut_de_reussite_serie_musi  taux_brut_de_reussite_serie_hote ; */
+165        run;
+NOTE: DATA WORK.BDD2COMPTE
+
+
+NOTE: There were 12 observations read from the data set WORK.BDD2.
+NOTE: The data set WORK.BDD2COMPTE has 12 observations and 84 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+166
+167        /* créer de nouvelles variables général et pro */
+168        proc sql;
+169        create table bdd2Resume as
+170        select *,
+171        	   effectif_presents_serie_l  + effectif_presents_serie_es + effectif_presents_serie_s as effectif_generale,
+172        	   effectif_presents_serie_stg + effectif_presents_serie_sti2d+ effectif_presents_serie_std2a + effectif_presents_serie_stmg+ effectif_presents_serie_sti + effectif_presents_serie_stl + effectif_presents_serie_st2s + effectif_presents_serie_musiq_da + effectif_presents_serie_hoteller as effectif_techno ,
+173        	   round(sum(taux_brut_de_reussite_serie_s , taux_brut_de_reussite_serie_l , taux_brut_de_reussite_serie_es) / CompteReussiteG )as taux_reussite_generale,
+174        	   round(sum(taux_brut_de_reussite_serie_stg , taux_brut_de_reussite_serie_sti2, taux_brut_de_reussite_serie_std2, taux_brut_de_reussite_serie_stmg,taux_brut_de_reussite_serie_sti,taux_brut_de_reussite_serie_stl,taux_brut_de_reussite_serie_st2s,taux_brut_de_reussite_serie_musi,taux_brut_de_reussite_serie_hote)/CompteReussiteT) as taux_reussite_techno,
+175        	   round(sum(tx_reussite_attendu_l,tx_reussite_attendu_s,tx_reussite_attendu_es)/ CompteReussiteAttenduG ) as taux_reussite_attendu_generale,
+176        	   round(sum(tx_reussite_attendu_stg , tx_reussite_attendu_sti2d, tx_reussite_attendu_std2a, tx_reussite_attendu_stmg,tx_reussite_attendu_sti,tx_reussite_attendu_stl,tx_reussite_attendu_st2s,tx_reussite_attendu_musiq_danse,tx_reussite_attendu_hotellerie)/ CompteReussiteAttenduT ) as taux_reussite_attendu_techno,
+177        	   round(sum(tx_reussite_attendu_france_l,tx_reussite_attendu_france_s,tx_reussite_attendu_france_es)/CompteReussiteAttenduFG) as taux_reussite_attendu_F_generale,
+178        	   round(sum(tx_reussite_attendu_france_stg , tx_reussite_attendu_france_sti2d, tx_reussite_attendu_france_std2a, tx_reussite_attendu_france_stmg,tx_reussite_attendu_france_sti,tx_reussite_attendu_france_stl,tx_reussite_attendu_france_st2s,tx_reussite_attendu_france_musiq,tx_reussite_attendu_france_hotel)/CompteReussiteAttenduFT) as taux_reussite_attendu_F_techno,
+179        	   round(sum(taux_mention_brut_serie_l,taux_mention_brut_serie_es,taux_mention_brut_serie_s)/CompteMentionG) as taux_mention_general,
+180        	   round(sum(taux_mention_brut_serie_sti2d, taux_mention_brut_serie_std2a, taux_mention_brut_serie_stmg,taux_mention_brut_serie_stl,taux_mention_brut_serie_st2s,taux_mention_brut_serie_musiq_da,taux_mention_brut_serie_hoteller)/CompteMentionT) as taux_mention_techno,
+181        	   round(sum(taux_mention_attendu_serie_l,taux_mention_attendu_serie_es,taux_mention_attendu_serie_s)/CompteMentionAttenduG) as taux_mention_attendu_generale,
+182        	   round(sum(taux_mention_attendu_serie_sti2d, taux_mention_attendu_serie_std2a, taux_mention_attendu_serie_stmg,taux_mention_attendu_serie_stl,taux_mention_attendu_serie_st2s,taux_mention_attendu_serie_musiq,taux_mention_attendu_serie_hotel)/CompteMentionAttenduT) as taux_mention_attendu_techno
+183        from bdd2Compte;
+184        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.BDD2RESUME created, with 12 rows and 96 columns.
+NOTE: PROC SQL statement used.
+185
+186        /* +1 si valeur non nulle, pour pouvoir faire une moyenne par la suite en divisant par la somme */
+187        %MACRO Compte(bdd= , complement= , varG= , varT=);
+188        	data bddCompte&complement.;
+189        		set &bdd.;
+190        		GCompte = 0; /* initialisation des variables */
+191        		TCompte = 0;
+192        		if &varG. > 0 then GCompte = GCompte +1; /* incrémenter la variable ReussiteCompte si on a une valeur non nulle dans la variable reussite */
+193        		if &varT. > 0 then TCompte = TCompte +1;
+194        		keep annee &varG. &varT. GCompte TCompte; /* garder uniquement les variables utiles pour la suite */
+195        	run;
+196        %MEND;
+197        /* création base bddCompteReussiteAttendu qui mets 1 lorsque la valeur est non nulle afin de sommer par la suite*/
+198        %Compte(bdd = bdd2Resume ,complement= ReussiteAttendu, varG= taux_reussite_generale, varT = taux_reussite_techno );  /* base importée nommée bdd2 */
+NOTE: DATA WORK.BDDCOMPTEREUSSITEATTENDU
+
+
+NOTE: There were 12 observations read from the data set WORK.BDD2RESUME.
+NOTE: The data set WORK.BDDCOMPTEREUSSITEATTENDU has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+199        /* création base bddCompteMentionAttendu */
+200        %Compte(bdd = bdd2Resume ,complement= MentionAttendu, varG= taux_mention_general , varT = taux_mention_techno );  /* base importée nommée bdd2 */
+NOTE: DATA WORK.BDDCOMPTEMENTIONATTENDU
+
+
+NOTE: There were 12 observations read from the data set WORK.BDD2RESUME.
+NOTE: The data set WORK.BDDCOMPTEMENTIONATTENDU has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+201
+202        /* Grouper les observations par années*/
+203        %MACRO Grouper(bdd= , complement= , varG= , varT=, CompteG= , CompteT= );
+204        	proc sql;
+205        		create table bddGroup&complement. as
+206        		select annee,sum(&varG.)/sum(&CompteG.) as G , sum(&varT.)/sum(&CompteT.) as T
+207        		from &bdd.
+208        		group by annee
+209        		having G ge 1 and T ge 1 ; /* garder uniquement les variables >= 1*/
+210        	quit;
+211        %MEND;
+212        %Grouper(bdd = bddCompteReussiteAttendu ,complement= Reussite, varG= taux_reussite_generale, varT = taux_reussite_techno, CompteG= GCompte, CompteT= TCompte );  /* bddGroupReussite crée */
+NOTE: PROC SQL 
+
+NOTE: Table WORK.BDDGROUPREUSSITE created, with 3 rows and 3 columns.
+NOTE: PROC SQL statement used.
+213        %Grouper(bdd = bddCompteMentionAttendu ,complement= Mention, varG= taux_mention_general, varT = taux_mention_techno, CompteG= GCompte, CompteT= TCompte );  /* bddGroupMention crée */
+NOTE: PROC SQL 
+
+NOTE: Table WORK.BDDGROUPMENTION created, with 3 rows and 3 columns.
+NOTE: PROC SQL statement used.
+214
+215
+216        /* transposer la data pour pouvoir ensuite faire le graphique afin d'avoir une colonne avec les 2 classes */
+217        %MACRO Transposer(bdd= , complement= , varG= , varT=, CompteG= , CompteT= );
+218        	PROC TRANSPOSE DATA =&bdd. OUT = bddTranspose&complement. ;
+219        	  BY annee ; /* variable qui reste identique */
+220        	  VAR G T; /* variables qui vont se transposer */
+221        	RUN ;
+222        %MEND;
+223        %Transposer(bdd = bddGroupReussite ,complement= Reussite, varG= taux_reussite_generale, varT = taux_reussite_techno, CompteG= GCompte, CompteT= TCompte );  /* bddTransposeReussite crée */
+NOTE: PROC TRANSPOSE data=WORK.BDDGROUPREUSSITE
+
+NOTE: The data set WORK.BDDTRANSPOSEREUSSITE has 6 observations and 3 variables.
+224        %Transposer(bdd = bddGroupMention ,complement= Mention, varG= taux_mention_general, varT = taux_mention_techno, CompteG= GCompte, CompteT= TCompte );  /* bddTransposeMention crée */
+NOTE: PROC TRANSPOSE data=WORK.BDDGROUPMENTION
+
+NOTE: The data set WORK.BDDTRANSPOSEMENTION has 6 observations and 3 variables.
+225
+226
+227        /* graphique */
+228        %MACRO Graphique(bdd= , LabY= , Titre=  );
+229        	pattern1 COLOR= GREEN; /* couleur des batons */
+230        	pattern2 COLOR= GREENYELLOW;
+231        	AXIS1 LABEL=(ANGLE=90 &LabY.);
+232        	title1  height=2 color=grey justify=center italic &Titre.;
+233        	PROC GCHART DATA = &bdd. ;
+234        	  format col1 4.;
+235        	  VBAR _name_ / DISCRETE GROUP = annee raxis=axis1  outside=sum SUMVAR = col1 TYPE = percent SUBGROUP = _NAME_  raxis=axis1 nolegend;
+236        	  LABEL col1 = &LabY. _name_ = "Général (G) / Technologique (T)" ;
+237        	RUN ; QUIT ;
+238        %MEND;
+239        %Graphique(bdd = bddTransposeReussite ,LabY = "Taux de réussite (%)", Titre = 'Évolution des réussites au bac au fils des années');  /* bddTransposeReussite crée */
+240        %Graphique(bdd = bddTransposeMention ,LabY = "Taux de mention (%)", Titre = 'Évolution des mentions au bac au fils des années');  /* bddTransposeReussite crée */
+NOTE: PROC GCHART data=WORK.BDDTRANSPOSEREUSSITE
+
+NOTE: ODS plot written: ./ods_output/gchart_vbar.svg
+NOTE: PROC GCHART data=WORK.BDDTRANSPOSEMENTION
+
+NOTE: ODS plot written: ./ods_output/gchart_vbar.svg

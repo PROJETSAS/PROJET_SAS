@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-04T17:43:21.311984Z",
+  "_captured_run_id": "r_4151fcd64e014e6fa6d914e11ffe133b",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.BDD2 has 12 observations and 73 variables.",
+    "NOTE: Table WORK.BDDGROUPREUSSITE created, with 3 rows and 3 columns.",
+    "NOTE: PROC GCHART data=WORK.BDDTRANSPOSEREUSSITE",
+    "NOTE: The data set WORK.BDDTRANSPOSEMENTION has 6 observations and 3 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

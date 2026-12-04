@@ -1,0 +1,120 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* donnees fictives : meme forme que la table bdd2 lue par le programme (colonnes utilisees seulement) */
+5          data bdd2;
+6            length code_etablissement $8 libelle_region_2016 $24;
+7            input annee code_etablissement libelle_region_2016
+8              effectif_presents_serie_es
+9              effectif_presents_serie_hoteller
+10             effectif_presents_serie_l
+11             effectif_presents_serie_musiq_da
+12             effectif_presents_serie_s
+13             effectif_presents_serie_st2s
+14             effectif_presents_serie_std2a
+15             effectif_presents_serie_stg
+16             effectif_presents_serie_sti
+17             effectif_presents_serie_sti2d
+18             effectif_presents_serie_stl
+19             effectif_presents_serie_stmg
+20             taux_brut_de_reussite_serie_es
+21             taux_brut_de_reussite_serie_hote
+22             taux_brut_de_reussite_serie_l
+23             taux_brut_de_reussite_serie_musi
+24             taux_brut_de_reussite_serie_s
+25             taux_brut_de_reussite_serie_st2s
+26             taux_brut_de_reussite_serie_std2
+27             taux_brut_de_reussite_serie_stg
+28             taux_brut_de_reussite_serie_sti
+29             taux_brut_de_reussite_serie_sti2
+30             taux_brut_de_reussite_serie_stl
+31             taux_brut_de_reussite_serie_stmg
+32             taux_mention_attendu_serie_es
+33             taux_mention_attendu_serie_hotel
+34             taux_mention_attendu_serie_l
+35             taux_mention_attendu_serie_musiq
+36             taux_mention_attendu_serie_s
+37             taux_mention_attendu_serie_st2s
+38             taux_mention_attendu_serie_std2a
+39             taux_mention_attendu_serie_sti2d
+40             taux_mention_attendu_serie_stl
+41             taux_mention_attendu_serie_stmg
+42             taux_mention_brut_serie_es
+43             taux_mention_brut_serie_hoteller
+44             taux_mention_brut_serie_l
+45             taux_mention_brut_serie_musiq_da
+46             taux_mention_brut_serie_s
+47             taux_mention_brut_serie_st2s
+48             taux_mention_brut_serie_std2a
+49             taux_mention_brut_serie_sti2d
+50             taux_mention_brut_serie_stl
+51             taux_mention_brut_serie_stmg
+52             tx_reussite_attendu_es
+53             tx_reussite_attendu_france_es
+54             tx_reussite_attendu_france_hotel
+55             tx_reussite_attendu_france_l
+56             tx_reussite_attendu_france_musiq
+57             tx_reussite_attendu_france_s
+58             tx_reussite_attendu_france_st2s
+59             tx_reussite_attendu_france_std2a
+60             tx_reussite_attendu_france_stg
+61             tx_reussite_attendu_france_sti
+62             tx_reussite_attendu_france_sti2d
+63             tx_reussite_attendu_france_stl
+64             tx_reussite_attendu_france_stmg
+65             tx_reussite_attendu_hotellerie
+66             tx_reussite_attendu_l
+67             tx_reussite_attendu_musiq_danse
+68             tx_reussite_attendu_s
+69             tx_reussite_attendu_st2s
+70             tx_reussite_attendu_std2
+71             tx_reussite_attendu_std2a
+72             tx_reussite_attendu_stg
+73             tx_reussite_attendu_sti
+74             tx_reussite_attendu_sti2
+75             tx_reussite_attendu_sti2d
+76             tx_reussite_attendu_stl
+77             tx_reussite_attendu_stmg;
+78         datalines;
+91         ;
+92         run;
+NOTE: DATA WORK.BDD2
+
+NOTE: Processing inline DATALINES (12 lines)
+
+NOTE: The data set WORK.BDD2 has 12 observations and 73 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+93
+94         /************************************************************************/
+95         /*********** Effectifs par Region **********/
+96         /************************************************************************/
+97
+98
+99         /* créer une table tab1 qui contient la somme des effectifs de dif series et la somme des taux de réussite*/
+100        proc sql;
+101        create table tab1 as
+102        select  libelle_region_2016, annee,	   effectif_presents_serie_l  + effectif_presents_serie_es + effectif_presents_serie_s as effectif_generale,
+103           effectif_presents_serie_stg + effectif_presents_serie_sti2d+ effectif_presents_serie_std2a + effectif_presents_serie_stmg+ effectif_presents_serie_sti + effectif_presents_serie_stl + effectif_presents_serie_st2s + effectif_presents_serie_musiq_da + effectif_presents_serie_hoteller as effectif_professionel ,
+104           round(sum(taux_brut_de_reussite_serie_s , taux_brut_de_reussite_serie_l , taux_brut_de_reussite_serie_es) / 3 )as taux_reussite_generale,
+105           round(sum(taux_brut_de_reussite_serie_stg , taux_brut_de_reussite_serie_sti2, taux_brut_de_reussite_serie_std2, taux_brut_de_reussite_serie_stmg,taux_brut_de_reussite_serie_sti,taux_brut_de_reussite_serie_stl,taux_brut_de_reussite_serie_st2s,taux_brut_de_reussite_serie_musi,taux_brut_de_reussite_serie_hote)/9) as taux_reussite_professionel
+106        from bdd2;
+107        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TAB1 created, with 12 rows and 6 columns.
+NOTE: PROC SQL statement used.
+108
+109        /* on regroupe par année et région*/
+110        proc sql;
+111        create table done as
+112        select   annee, libelle_region_2016, sum(effectif_generale) as eff_generale, sum(effectif_professionel) as eff_tech, avg(taux_reussite_generale) as taux_reu_generale, avg(taux_reussite_professionel) as taux_reu_tech
+113        from tab1
+114        group by 1, 2;
+115        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.DONE created, with 9 rows and 6 columns.
+NOTE: PROC SQL statement used.
