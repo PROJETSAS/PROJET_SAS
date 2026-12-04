@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_ecarts_attendu_reel",
+  "source_file": "Programme_SAS/ProgrammeComplet.sas",
+  "source_blob_sha": "47c948263cb37832e9092d5817bca0a1f165e0c2",
+  "source_commit": "b31079c65a4c3b2468d623707a028fa92ed3494c",
+  "notes": "mock bdd2 (12 rows); gaps between observed and expected rates for 2019 (lines 205-461, PROC EXPORT steps writing to the author paths omitted)"
+}

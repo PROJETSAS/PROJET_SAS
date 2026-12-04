@@ -1,0 +1,439 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* donnees fictives : meme forme que la table bdd2 lue par le programme (colonnes utilisees seulement) */
+5          data bdd2;
+6            length code_etablissement $8 libelle_region_2016 $24;
+7            input annee code_etablissement libelle_region_2016
+8              effectif_presents_serie_es
+9              effectif_presents_serie_hoteller
+10             effectif_presents_serie_l
+11             effectif_presents_serie_musiq_da
+12             effectif_presents_serie_s
+13             effectif_presents_serie_st2s
+14             effectif_presents_serie_std2a
+15             effectif_presents_serie_stg
+16             effectif_presents_serie_sti
+17             effectif_presents_serie_sti2d
+18             effectif_presents_serie_stl
+19             effectif_presents_serie_stmg
+20             taux_brut_de_reussite_serie_es
+21             taux_brut_de_reussite_serie_hote
+22             taux_brut_de_reussite_serie_l
+23             taux_brut_de_reussite_serie_musi
+24             taux_brut_de_reussite_serie_s
+25             taux_brut_de_reussite_serie_st2s
+26             taux_brut_de_reussite_serie_std2
+27             taux_brut_de_reussite_serie_stg
+28             taux_brut_de_reussite_serie_sti
+29             taux_brut_de_reussite_serie_sti2
+30             taux_brut_de_reussite_serie_stl
+31             taux_brut_de_reussite_serie_stmg
+32             taux_mention_attendu_serie_es
+33             taux_mention_attendu_serie_hotel
+34             taux_mention_attendu_serie_l
+35             taux_mention_attendu_serie_musiq
+36             taux_mention_attendu_serie_s
+37             taux_mention_attendu_serie_st2s
+38             taux_mention_attendu_serie_std2a
+39             taux_mention_attendu_serie_sti2d
+40             taux_mention_attendu_serie_stl
+41             taux_mention_attendu_serie_stmg
+42             taux_mention_brut_serie_es
+43             taux_mention_brut_serie_hoteller
+44             taux_mention_brut_serie_l
+45             taux_mention_brut_serie_musiq_da
+46             taux_mention_brut_serie_s
+47             taux_mention_brut_serie_st2s
+48             taux_mention_brut_serie_std2a
+49             taux_mention_brut_serie_sti2d
+50             taux_mention_brut_serie_stl
+51             taux_mention_brut_serie_stmg
+52             tx_reussite_attendu_es
+53             tx_reussite_attendu_france_es
+54             tx_reussite_attendu_france_hotel
+55             tx_reussite_attendu_france_l
+56             tx_reussite_attendu_france_musiq
+57             tx_reussite_attendu_france_s
+58             tx_reussite_attendu_france_st2s
+59             tx_reussite_attendu_france_std2a
+60             tx_reussite_attendu_france_stg
+61             tx_reussite_attendu_france_sti
+62             tx_reussite_attendu_france_sti2d
+63             tx_reussite_attendu_france_stl
+64             tx_reussite_attendu_france_stmg
+65             tx_reussite_attendu_hotellerie
+66             tx_reussite_attendu_l
+67             tx_reussite_attendu_musiq_danse
+68             tx_reussite_attendu_s
+69             tx_reussite_attendu_st2s
+70             tx_reussite_attendu_std2
+71             tx_reussite_attendu_std2a
+72             tx_reussite_attendu_stg
+73             tx_reussite_attendu_sti
+74             tx_reussite_attendu_sti2
+75             tx_reussite_attendu_sti2d
+76             tx_reussite_attendu_stl
+77             tx_reussite_attendu_stmg;
+78         datalines;
+91         ;
+92         run;
+NOTE: DATA WORK.BDD2
+
+NOTE: Processing inline DATALINES (12 lines)
+
+NOTE: The data set WORK.BDD2 has 12 observations and 73 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+93
+94         /************************************************************************/
+95         /* ECARTS ENTRE LA REUSSITE/MENTION ATTENDU ET LE REEL  */
+96         /************************************************************************/
+97         /* On extrait les taux (brut de attendu) pour les réussite et les mentions, et on calcule les écarts */
+98
+99         proc sql;
+100        create table Ecarts_int as
+101        select code_etablissement,
+102        taux_brut_de_reussite_serie_l, tx_reussite_attendu_france_l,
+103        taux_brut_de_reussite_serie_l - tx_reussite_attendu_france_l as ecart_reussite_serie_l,
+104        taux_brut_de_reussite_serie_es, tx_reussite_attendu_france_es,
+105        taux_brut_de_reussite_serie_es - tx_reussite_attendu_france_es as ecart_reussite_serie_es,
+106        taux_brut_de_reussite_serie_s, tx_reussite_attendu_france_s,
+107        taux_brut_de_reussite_serie_s - tx_reussite_attendu_france_s as ecart_reussite_serie_s,
+108        taux_brut_de_reussite_serie_sti2, tx_reussite_attendu_france_sti2d,
+109        taux_brut_de_reussite_serie_sti2 - tx_reussite_attendu_france_sti2d as ecart_reussite_serie_sti2d,
+110        taux_brut_de_reussite_serie_std2, tx_reussite_attendu_france_std2a,
+111        taux_brut_de_reussite_serie_std2 - tx_reussite_attendu_france_std2a as ecart_reussite_serie_std2a,
+112        taux_brut_de_reussite_serie_stmg, tx_reussite_attendu_france_stmg,
+113        taux_brut_de_reussite_serie_stmg - tx_reussite_attendu_france_stmg as ecart_reussite_serie_stmg,
+114        taux_brut_de_reussite_serie_stl, tx_reussite_attendu_france_stl,
+115        taux_brut_de_reussite_serie_stl - tx_reussite_attendu_france_stl as ecart_reussite_serie_stl,
+116        taux_brut_de_reussite_serie_st2s, tx_reussite_attendu_france_st2s,
+117        taux_brut_de_reussite_serie_st2s - tx_reussite_attendu_france_st2s as ecart_reussite_serie_st2s,
+118        taux_brut_de_reussite_serie_musi, tx_reussite_attendu_france_musiq,
+119        taux_brut_de_reussite_serie_musi - tx_reussite_attendu_france_musiq as ecart_reussite_serie_musiq,
+120        taux_brut_de_reussite_serie_hote, tx_reussite_attendu_france_hotel,
+121        taux_brut_de_reussite_serie_hote - tx_reussite_attendu_france_hotel as ecart_reussite_serie_hotel,
+122        taux_mention_brut_serie_l, taux_mention_attendu_serie_l,
+123        taux_mention_brut_serie_l - taux_mention_attendu_serie_l as ecart_mention_serie_l,
+124        taux_mention_brut_serie_es, taux_mention_attendu_serie_es,
+125        taux_mention_brut_serie_es - taux_mention_attendu_serie_es as ecart_mention_serie_es,
+126        taux_mention_brut_serie_s, taux_mention_attendu_serie_s,
+127        taux_mention_brut_serie_s - taux_mention_attendu_serie_s as ecart_mention_serie_s,
+128        taux_mention_brut_serie_sti2d, taux_mention_attendu_serie_sti2d,
+129        taux_mention_brut_serie_sti2d - taux_mention_attendu_serie_sti2d as ecart_mention_serie_sti2d,
+130        taux_mention_brut_serie_std2a, taux_mention_attendu_serie_std2a,
+131        taux_mention_brut_serie_std2a - taux_mention_attendu_serie_std2a as ecart_mention_serie_std2a,
+132        taux_mention_brut_serie_stmg, taux_mention_attendu_serie_stmg,
+133        taux_mention_brut_serie_stmg - taux_mention_attendu_serie_stmg as ecart_mention_serie_stmg,
+134        taux_mention_brut_serie_stl, taux_mention_attendu_serie_stl,
+135        taux_mention_brut_serie_stl - taux_mention_attendu_serie_stl as ecart_mention_serie_stl,
+136        taux_mention_brut_serie_st2s, taux_mention_attendu_serie_st2s,
+137        taux_mention_brut_serie_st2s - taux_mention_attendu_serie_st2s as ecart_mention_serie_st2s,
+138        taux_mention_brut_serie_musiq_da, taux_mention_attendu_serie_musiq,
+139        taux_mention_brut_serie_musiq_da - taux_mention_attendu_serie_musiq as ecart_mention_serie_musiq,
+140        taux_mention_brut_serie_hoteller, taux_mention_attendu_serie_hotel,
+141        taux_mention_brut_serie_hoteller - taux_mention_attendu_serie_hotel as ecart_mention_serie_hotel
+142        from bdd2
+143        where annee = 2019;
+144        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.ECARTS_INT created, with 4 rows and 61 columns.
+NOTE: PROC SQL statement used.
+145
+146         /* Pour chaque filière, on extrait les données qui ont un sens, c'est-à-dire les lycées pour lesquels on connaît les taux de réussite brut et attendu */
+147        proc sql;
+148        create table trl as
+149        select code_etablissement, taux_brut_de_reussite_serie_l, tx_reussite_attendu_france_l, ecart_reussite_serie_l
+150        from ecarts_int
+151        where (taux_brut_de_reussite_serie_l ^= 0) & (tx_reussite_attendu_france_l ^= 0) & (taux_brut_de_reussite_serie_l ^= .) & (tx_reussite_attendu_france_l ^= .);
+152        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TRL created, with 1 rows and 4 columns.
+NOTE: PROC SQL statement used.
+153
+154        proc sql;
+155        create table tres as
+156        select code_etablissement, taux_brut_de_reussite_serie_es, tx_reussite_attendu_france_es, ecart_reussite_serie_es
+157        from ecarts_int
+158        where (taux_brut_de_reussite_serie_es ^= 0) & (tx_reussite_attendu_france_es ^= 0) & (taux_brut_de_reussite_serie_es ^= .) & (tx_reussite_attendu_france_es ^= .);
+159        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TRES created, with 3 rows and 4 columns.
+NOTE: PROC SQL statement used.
+160
+161        proc sql;
+162        create table trs as
+163        select code_etablissement, taux_brut_de_reussite_serie_s, tx_reussite_attendu_france_s, ecart_reussite_serie_s
+164        from ecarts_int
+165        where (taux_brut_de_reussite_serie_s ^= 0) & (tx_reussite_attendu_france_s ^= 0) & (taux_brut_de_reussite_serie_s ^= .) & (tx_reussite_attendu_france_s ^= .);
+166        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TRS created, with 3 rows and 4 columns.
+NOTE: PROC SQL statement used.
+167
+168        proc sql;
+169        create table trsti2d as
+170        select code_etablissement, taux_brut_de_reussite_serie_sti2, tx_reussite_attendu_france_sti2d, ecart_reussite_serie_sti2d
+171        from ecarts_int
+172        where (taux_brut_de_reussite_serie_sti2 ^= 0) & (tx_reussite_attendu_france_sti2d ^= 0) & (taux_brut_de_reussite_serie_sti2 ^= .) & (tx_reussite_attendu_france_sti2d ^= .);
+173        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TRSTI2D created, with 4 rows and 4 columns.
+NOTE: PROC SQL statement used.
+174
+175        proc sql;
+176        create table trstd2a as
+177        select code_etablissement, taux_brut_de_reussite_serie_std2, tx_reussite_attendu_france_std2a, ecart_reussite_serie_std2a
+178        from ecarts_int
+179        where (taux_brut_de_reussite_serie_std2 ^= 0) & (tx_reussite_attendu_france_std2a ^= 0) & (taux_brut_de_reussite_serie_std2 ^= .) & (tx_reussite_attendu_france_std2a ^= .);
+180        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TRSTD2A created, with 2 rows and 4 columns.
+NOTE: PROC SQL statement used.
+181
+182        proc sql;
+183        create table trstmg as
+184        select code_etablissement, taux_brut_de_reussite_serie_stmg, tx_reussite_attendu_france_stmg, ecart_reussite_serie_stmg
+185        from ecarts_int
+186        where (taux_brut_de_reussite_serie_stmg ^= 0) & (tx_reussite_attendu_france_stmg ^= 0) & (taux_brut_de_reussite_serie_stmg ^= .) & (tx_reussite_attendu_france_stmg ^= .);
+187        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TRSTMG created, with 4 rows and 4 columns.
+NOTE: PROC SQL statement used.
+188
+189        proc sql;
+190        create table trstl as
+191        select code_etablissement, taux_brut_de_reussite_serie_stl, tx_reussite_attendu_france_stl, ecart_reussite_serie_stl
+192        from ecarts_int
+193        where (taux_brut_de_reussite_serie_stl ^= 0) & (tx_reussite_attendu_france_stl ^= 0) & (taux_brut_de_reussite_serie_stl ^= .) & (tx_reussite_attendu_france_stl ^= .);
+194        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TRSTL created, with 2 rows and 4 columns.
+NOTE: PROC SQL statement used.
+195
+196        proc sql;
+197        create table trst2s as
+198        select code_etablissement, taux_brut_de_reussite_serie_st2s, tx_reussite_attendu_france_st2s, ecart_reussite_serie_st2s
+199        from ecarts_int
+200        where (taux_brut_de_reussite_serie_st2s ^= 0) & (tx_reussite_attendu_france_st2s ^= 0) & (taux_brut_de_reussite_serie_st2s ^= .) & (tx_reussite_attendu_france_st2s ^= .);
+201        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TRST2S created, with 3 rows and 4 columns.
+NOTE: PROC SQL statement used.
+202
+203        proc sql;
+204        create table trmusiq as
+205        select code_etablissement, taux_brut_de_reussite_serie_musi, tx_reussite_attendu_france_musiq, ecart_reussite_serie_musiq
+206        from ecarts_int
+207        where (taux_brut_de_reussite_serie_musi ^= 0) & (tx_reussite_attendu_france_musiq ^= 0) & (taux_brut_de_reussite_serie_musi ^= .) & (tx_reussite_attendu_france_musiq ^= .);
+208        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TRMUSIQ created, with 3 rows and 4 columns.
+NOTE: PROC SQL statement used.
+209
+210        proc sql;
+211        create table trhotel as
+212        select code_etablissement, taux_brut_de_reussite_serie_hote, tx_reussite_attendu_france_hotel, ecart_reussite_serie_hotel
+213        from ecarts_int
+214        where (taux_brut_de_reussite_serie_hote ^= 0) & (tx_reussite_attendu_france_hotel ^= 0) & (taux_brut_de_reussite_serie_hote ^= .) & (tx_reussite_attendu_france_hotel ^= .);
+215        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TRHOTEL created, with 2 rows and 4 columns.
+NOTE: PROC SQL statement used.
+216
+217        /* On fusionne à nouveau ces bases */
+218        proc sql;
+219        create table ecarts_reussite as
+220        select *
+221        from trs as a
+222        left join trl as b on a.code_etablissement = b.code_etablissement
+223        left join tres as c on a.code_etablissement = c.code_etablissement
+224        left join trsti2d as d on a.code_etablissement = d.code_etablissement
+225        left join trstd2a as e on a.code_etablissement = e.code_etablissement
+226        left join trstmg as f on a.code_etablissement = f.code_etablissement
+227        left join trstl as g on a.code_etablissement = g.code_etablissement
+228        left join trst2s as h on a.code_etablissement = h.code_etablissement
+229        left join trmusiq as i on a.code_etablissement = i.code_etablissement
+230        left join trhotel as j on a.code_etablissement = j.code_etablissement;
+231        run;
+NOTE: PROC SQL 
+
+WARNING: Variable code_etablissement already exists on file WORK.ECARTS_REUSSITE.
+NOTE: Table WORK.ECARTS_REUSSITE created, with 3 rows and 31 columns.
+NOTE: PROC SQL statement used.
+232
+233
+234        /* Idem pour les mentions */
+235        proc sql;
+236        create table tml as
+237        select code_etablissement, taux_mention_brut_serie_l, taux_mention_attendu_serie_l, ecart_mention_serie_l
+238        from ecarts_int
+239        where (taux_mention_attendu_serie_l ^= 0) & (taux_mention_brut_serie_l ^= .) & (taux_mention_attendu_serie_l ^= .);
+240        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TML created, with 4 rows and 4 columns.
+NOTE: PROC SQL statement used.
+241
+242        proc sql;
+243        create table tmes as
+244        select code_etablissement, taux_mention_brut_serie_es, taux_mention_attendu_serie_es, ecart_mention_serie_es
+245        from ecarts_int
+246        where (taux_mention_attendu_serie_es ^= 0) & (taux_mention_brut_serie_es ^= .) & (taux_mention_attendu_serie_es ^= .);
+247        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TMES created, with 2 rows and 4 columns.
+NOTE: PROC SQL statement used.
+248
+249        proc sql;
+250        create table tms as
+251        select code_etablissement, taux_mention_brut_serie_s, taux_mention_attendu_serie_s, ecart_mention_serie_s
+252        from ecarts_int
+253        where (taux_mention_attendu_serie_s ^= 0) & (taux_mention_brut_serie_s ^= .) & (taux_mention_attendu_serie_s ^= .);
+254        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TMS created, with 1 rows and 4 columns.
+NOTE: PROC SQL statement used.
+255
+256        proc sql;
+257        create table tmsti2d as
+258        select code_etablissement, taux_mention_brut_serie_sti2d, taux_mention_attendu_serie_sti2d, ecart_mention_serie_sti2d
+259        from ecarts_int
+260        where (taux_mention_brut_serie_sti2d ^= 0) & (taux_mention_attendu_serie_sti2d ^= 0) & (taux_mention_brut_serie_sti2d ^= .) & (taux_mention_attendu_serie_sti2d ^= .);
+261        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TMSTI2D created, with 3 rows and 4 columns.
+NOTE: PROC SQL statement used.
+262
+263        proc sql;
+264        create table tmstd2a as
+265        select code_etablissement, taux_mention_brut_serie_std2a, taux_mention_attendu_serie_std2a, ecart_mention_serie_std2a
+266        from ecarts_int
+267        where (taux_mention_brut_serie_std2a ^= 0) & (taux_mention_attendu_serie_std2a ^= 0) & (taux_mention_brut_serie_std2a ^= .) & (taux_mention_attendu_serie_std2a ^= .);
+268        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TMSTD2A created, with 2 rows and 4 columns.
+NOTE: PROC SQL statement used.
+269
+270        proc sql;
+271        create table tmstmg as
+272        select code_etablissement, taux_mention_brut_serie_stmg, taux_mention_attendu_serie_stmg, ecart_mention_serie_stmg
+273        from ecarts_int
+274        where (taux_mention_brut_serie_stmg ^= 0) & (taux_mention_attendu_serie_stmg ^= 0) & (taux_mention_brut_serie_stmg ^= .) & (taux_mention_attendu_serie_stmg ^= .);
+275        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TMSTMG created, with 4 rows and 4 columns.
+NOTE: PROC SQL statement used.
+276
+277        proc sql;
+278        create table tmstl as
+279        select code_etablissement, taux_mention_brut_serie_stl, taux_mention_attendu_serie_stl, ecart_mention_serie_stl
+280        from ecarts_int
+281        where (taux_mention_brut_serie_stl ^= 0) & (taux_mention_attendu_serie_stl ^= 0) & (taux_mention_brut_serie_stl ^= .) & (taux_mention_attendu_serie_stl ^= .);
+282        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TMSTL created, with 1 rows and 4 columns.
+NOTE: PROC SQL statement used.
+283
+284        proc sql;
+285        create table tmst2s as
+286        select code_etablissement, taux_mention_brut_serie_st2s, taux_mention_attendu_serie_st2s, ecart_mention_serie_st2s
+287        from ecarts_int
+288        where (taux_mention_brut_serie_st2s ^= 0) & (taux_mention_attendu_serie_st2s ^= 0) & (taux_mention_brut_serie_st2s ^= .) & (taux_mention_attendu_serie_st2s ^= .);
+289        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TMST2S created, with 3 rows and 4 columns.
+NOTE: PROC SQL statement used.
+290
+291        proc sql;
+292        create table tmmusiq as
+293        select code_etablissement, taux_mention_brut_serie_musiq_da, taux_mention_attendu_serie_musiq, ecart_mention_serie_musiq
+294        from ecarts_int
+295        where (taux_mention_brut_serie_musiq_da ^= 0) & (taux_mention_attendu_serie_musiq ^= 0) & (taux_mention_brut_serie_musiq_da ^= .) & (taux_mention_attendu_serie_musiq ^= .);
+296        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TMMUSIQ created, with 2 rows and 4 columns.
+NOTE: PROC SQL statement used.
+297
+298        proc sql;
+299        create table tmhotel as
+300        select code_etablissement, taux_mention_brut_serie_hoteller, taux_mention_attendu_serie_hotel, ecart_mention_serie_hotel
+301        from ecarts_int
+302        where (taux_mention_brut_serie_hoteller ^= 0) & (taux_mention_attendu_serie_hotel ^= 0) & (taux_mention_brut_serie_hoteller ^= .) & (taux_mention_attendu_serie_hotel ^= .);
+303        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TMHOTEL created, with 1 rows and 4 columns.
+NOTE: PROC SQL statement used.
+304
+305        proc sql;
+306        create table ecarts_mention as
+307        select *
+308        from tms as a
+309        left join tml as b on a.code_etablissement = b.code_etablissement
+310        left join tmes as c on a.code_etablissement = c.code_etablissement
+311        left join tmsti2d as d on a.code_etablissement = d.code_etablissement
+312        left join tmstd2a as e on a.code_etablissement = e.code_etablissement
+313        left join tmstmg as f on a.code_etablissement = f.code_etablissement
+314        left join tmstl as g on a.code_etablissement = g.code_etablissement
+315        left join tmst2s as h on a.code_etablissement = h.code_etablissement;
+316        run;
+NOTE: PROC SQL 
+
+WARNING: Variable code_etablissement already exists on file WORK.ECARTS_MENTION.
+NOTE: Table WORK.ECARTS_MENTION created, with 1 rows and 25 columns.
+NOTE: PROC SQL statement used.
+317
+318        /* BDD finale */
+319        proc sql;
+320        create table ecarts as
+321        select *
+322        from ecarts_reussite as a
+323        inner join ecarts_mention as b on a.code_etablissement = b.code_etablissement;
+324        run;
+NOTE: PROC SQL 
+
+WARNING: Variable code_etablissement already exists on file WORK.ECARTS.
+NOTE: Table WORK.ECARTS created, with 1 rows and 55 columns.
+NOTE: PROC SQL statement used.
+325
+326        proc sql;
+327        create table ecarts_general as
+328        select *
+329        from tms as a
+330        inner join tml as b on a.code_etablissement = b.code_etablissement
+331        inner join tmes as c on a.code_etablissement = c.code_etablissement
+332        inner join trs as d on a.code_etablissement = d.code_etablissement
+333        inner join trl as e on a.code_etablissement = e.code_etablissement
+334        inner join tres as f on a.code_etablissement = f.code_etablissement;
+335        run;
+NOTE: PROC SQL 
+
+WARNING: Variable code_etablissement already exists on file WORK.ECARTS_GENERAL.
+NOTE: Table WORK.ECARTS_GENERAL created, with 0 rows and 19 columns.
+NOTE: PROC SQL statement used.
+336
+337
+338
